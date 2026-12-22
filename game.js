@@ -80,10 +80,15 @@ function resolution() {
   x.imageSmoothingEnabled = false;
 }
 resolution();
+let portrait = window.matchMedia("(orientation: portrait)").matches;
 function resizeField() {
+  // A hidden or minimized surface can temporarily report an empty viewport.
+  if (window.innerWidth === 0 || window.innerHeight === 0) return;
   const width = compact() ? 480 : 960;
+  const rotated = window.matchMedia("(orientation: portrait)").matches;
+  if ((width !== W || rotated !== portrait) && state === "playing") pause();
+  portrait = rotated;
   if (width !== W) {
-    if (state === "playing") pause();
     player = 45 + ((player - 45) * (width - 90)) / (W - 90);
     for (const i of items) i.x = 65 + ((i.x - 65) * (width - 130)) / (W - 130);
     W = width;
@@ -204,7 +209,7 @@ function start(replay = false) {
   $("overlay").classList.add("hidden");
   $("overlay").hidden = true;
   $("results").hidden = true;
-  status("Catch the green Outline file. Let the chat bubbles fall past.");
+  status("Catch Outline. Dodge pink messages.");
   last = performance.now();
   sync();
   draw();
@@ -219,7 +224,7 @@ function boundary() {
   shield = 6;
   cool = 16;
   Sound.play("quiet");
-  status("Do Not Disturb is on. Move through the pings to reach your file.");
+  status("Quiet time. Pings can’t hurt you.");
   sync();
   focusGame();
 }
@@ -254,12 +259,15 @@ function finish(won) {
     "/8 steps · " +
     Math.ceil(focus) +
     "% focus · " +
-    Math.ceil(time) +
+    Math.floor(time) +
     "s left · " +
     blocked +
     " blocked";
   $("best").textContent =
-    points.toLocaleString("en-US") + " pts · " + hits + " hit";
+    points.toLocaleString("en-US") +
+    " pts · " +
+    hits +
+    (hits === 1 ? " hit" : " hits");
   $("playText").textContent = "Retry route";
   $("another").hidden = false;
   $("results").hidden = false;
@@ -320,8 +328,7 @@ function tick(dt) {
     wasCooling = cool > 0;
   shield = remaining(shield, dt);
   cool = remaining(cool, dt);
-  if (wasProtected && !shield)
-    status("Quiet time ended. Dodge the pings until it recharges.");
+  if (wasProtected && !shield) status("Quiet time ended. Dodge the pings.");
   if (wasCooling && !cool) {
     Sound.play("ready");
     status("Do Not Disturb is ready.");
@@ -332,8 +339,8 @@ function tick(dt) {
       Sound.play("storm");
       status(
         cool > 0
-          ? "Group chat incoming. Look for gaps in the pings."
-          : "Group chat incoming! Now is a good time to mute it.",
+          ? "Chat incoming! Look for gaps."
+          : "Group chat incoming! Mute now.",
       );
     }
   }
@@ -364,7 +371,7 @@ function tick(dt) {
     }
     if (i.y >= 470 && i.task) {
       missedTasks++;
-      status(steps[score] + " will come back. Line up below the green file.");
+      status(steps[score] + " will come back. Get ready.");
     }
     return i.y < 470;
   });
@@ -382,7 +389,7 @@ function tick(dt) {
     flash = 0.18;
     Sound.play("ping");
     announce("−16 focus", "#ff9cab");
-    status("That ping cost 16 focus. Catch the next file to recover.");
+    status("−16 focus. Catch a file to recover.");
     if (focus <= 0) {
       finish(false);
       return;
@@ -436,7 +443,7 @@ function textAt(
 function hud() {
   const sm = W === 480,
     left = sm ? 16 : 24,
-    right = W - (sm ? 65 : 82),
+    right = W - (sm ? 86 : 115),
     bar = sm ? 105 : 192;
   Art.box(x, 0, 0, W, 70, "#111028");
   Art.box(x, 0, 68, W, 2, "#514372");
@@ -477,10 +484,8 @@ function drawCard(i) {
   const cx = Math.round(i.x),
     cy = Math.round(i.y + 80);
   if (i.task) {
-    x.shadowColor = "#5cebc377";
-    x.shadowBlur = 14;
+    panel(cx, cy, 129, 50, "#5cebc31a", null, 11);
     panel(cx, cy, 121, 42, "#92ffe0", "#102535", 8);
-    x.shadowBlur = 0;
     Art.box(x, cx - 52, cy - 25, 40, 6, "#92ffe0");
     Art.box(x, cx - 49, cy - 4, 13, 3, "#154945");
     Art.box(x, cx - 44, cy - 9, 3, 13, "#154945");
@@ -528,6 +533,10 @@ function draw(t = elapsed) {
       Art.icon(x, "step", 112, 409 + Math.round(Math.sin(anim) * 4), 3);
       Art.icon(x, "ping", 364, 390 + Math.round(Math.cos(anim) * 4), 3);
     }
+    return;
+  }
+  if (state === "ended") {
+    Art.kitty(x, W / 2, 450, 3, anim, false, true);
     return;
   }
   if (flash > 0 && !reduced) Art.box(x, 0, 70, W, 450, "#ff596322");
@@ -594,7 +603,7 @@ function loop(now) {
   last = now;
   if (budget > 0.5) {
     pause();
-    status("Paused after a long delay. Resume when ready.");
+    status("Paused after a delay.");
     return;
   }
   // Fixed simulation steps preserve the same route on different displays.

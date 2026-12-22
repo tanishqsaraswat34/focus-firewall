@@ -33,4 +33,4 @@ Open `index.html` with the game files and `assets` folder alongside it. The game
 
 The game uses HTML, CSS, Canvas and Web Audio. Original pixel artwork is drawn in `art.js`, the sound effects are synthesized in `audio.js`, and `game.js` runs the fixed-step simulation. Space Grotesk and IBM Plex Mono are bundled with their licenses in `assets`.
 
-Run `npm test` for the regression suite or `npm run test:balance` to include 200 simulated sessions. See [verification notes](TESTING.md) for what those checks cover.
+Run `npm test` for the regression suite or `npm run test:balance` to include 200 simulated sessions. The optional browser suite uses Playwright with separate Chromium and WebKit builds. See [verification notes](TESTING.md) for setup and coverage.
