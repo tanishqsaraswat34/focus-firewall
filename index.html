@@ -1,74 +1,182 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Focus Firewall · One minute to submit</title
-  ><link rel="stylesheet" href="style.css?v=3" />
-  <main>
-    <header>◈ FOCUS FIREWALL <small>LARPATHON / 2026</small></header>
-    <section>
-      <label>YOUR ATTENTION IS A FINITE RESOURCE</label>
-      <h1>One task.<br /><em>Too many pings.</em></h1>
-      <p>
-        A deadline. A group chat. Another “quick question.”<br />Protect your
-        focus long enough to finish what matters.
-      </p>
-    </section>
-    <article>
-      <nav>
-        <span>FOCUS <b id="focus">100%</b></span
-        ><span><span id="next">Outline</span> <b id="score">0 / 8</b></span
-        ><span id="steps" aria-hidden="true"></span
-        ><span>TIME <b id="time">60s</b></span
-        ><button id="pause" disabled>Pause</button>
-      </nav>
-      <div class="bar"><i id="meter"></i></div>
-      <div class="stage">
-        <canvas
-          tabindex="0"
-          id="g"
-          width="960"
-          height="440"
-          aria-label="Catch mint task cards and dodge coral notification cards"
-        ></canvas>
-        <div id="overlay">
-          <label id="label">A GAME ABOUT NOTIFICATION OVERLOAD</label>
-          <h2 id="title">One minute to submit.</h2>
-          <p id="desc">
-            Move with ← → or drag to catch 8 mint steps.<br />Dodge coral pings.
-            Space silences them for 6 seconds.
-          </p>
-          <button id="start" class="primary">Start focusing →</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101025" />
+    <title>Focus Firewall • One minute to submit</title>
+    <meta
+      name="description"
+      content="A rooftop arcade game about finishing a project while the group chat goes wild. Catch eight steps, dodge the pings and beat the deadline."
+    />
+    <meta property="og:title" content="Focus Firewall" />
+    <meta
+      property="og:description"
+      content="One minute. Eight steps. One very loud group chat."
+    />
+    <meta
+      property="og:image"
+      content="https://tanishqsaraswat34.github.io/focus-firewall/cover.png"
+    />
+    <link rel="icon" href="assets/cat.png" />
+    <link rel="stylesheet" href="style.css?v=4" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="assets/cat.png" width="36" height="36" alt="" />
+          <h1>Focus Firewall</h1>
+        </div>
+        <div class="actions">
+          <button id="help" aria-label="How to play" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9 9a3 3 0 1 1 4.8 2.4Q12 12.5 12 14M12 17h.01" /></svg
+            ><span>How to play</span>
+          </button>
+          <button
+            id="sound"
+            aria-label="Sound"
+            aria-pressed="true"
+            title="Toggle sound (M)"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3Z" />
+              <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+              <path class="muted" d="m16 9 6 6m0-6-6 6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section id="machine" aria-label="Focus Firewall game">
+        <div id="stage">
+          <canvas
+            tabindex="-1"
+            id="g"
+            width="960"
+            height="520"
+            aria-label="Move the cat with arrow keys, A and D, or drag. Catch green files and avoid pink messages. Space activates Do Not Disturb. P pauses."
+          ></canvas>
+          <div id="overlay">
+            <div id="results" hidden>
+              <small id="label"></small>
+              <h2 id="title"></h2>
+              <p id="desc"></p>
+              <p id="best"></p>
+            </div>
+            <button id="start" class="play">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M2 1h3v2h3v2h3v2h3v2h-3v2H8v2H5v2H2Z"
+                /></svg
+              ><span id="playText">Start game</span>
+            </button>
+            <button id="another" hidden>New route</button>
+          </div>
+          <button
+            id="pause"
+            aria-label="Pause"
+            title="Pause or resume (P)"
+            hidden
+          >
+            Ⅱ
+          </button>
+          <div id="pauseMenu" hidden>
+            <h2>Paused</h2>
+            <button class="play" id="resume">Resume</button
+            ><button id="restart">Restart route</button>
+          </div>
+        </div>
+        <div class="deck">
+          <div class="brief">
+            <span class="live"></span
+            ><span id="msg" role="status"
+              >Your game is due in 60 seconds. The group chat just woke
+              up.</span
+            >
+          </div>
+          <span id="record">8 STEPS • 60 SEC</span>
+          <button id="shield" hidden>Do Not Disturb</button>
+        </div>
+      </section>
+      <div class="guide">
+        <div>
+          <img alt="" src="assets/step.png" />
+          <div>
+            <strong>Catch 8 steps</strong
+            ><span><kbd>←</kbd> <kbd>→</kbd> or drag to move</span>
+          </div>
+        </div>
+        <div>
+          <img alt="" src="assets/ping.png" />
+          <div>
+            <strong>Dodge the pings</strong><span>Lose 16 focus per hit</span>
+          </div>
+        </div>
+        <div>
+          <img alt="" src="assets/shield.png" />
+          <div>
+            <strong>Do Not Disturb</strong
+            ><span><kbd>Space</kbd> or tap for 6s of quiet</span>
+          </div>
         </div>
       </div>
-      <div class="tools">
-        <span id="msg" role="status"
-          >Finish the project from outline to submission.</span
-        ><button id="shield" disabled>Do Not Disturb [Space]</button>
+      <footer>
+        <span>LARPATHON &nbsp; / &nbsp; 2026</span>
+        <div>
+          <a href="demo.html">Watch demo ↗</a
+          ><a href="https://github.com/tanishqsaraswat34/focus-firewall"
+            >GitHub ↗</a
+          >
+        </div>
+      </footer>
+    </main>
+    <dialog id="manual" aria-labelledby="helpTitle">
+      <form method="dialog">
+        <button aria-label="Close help" class="close">×</button>
+      </form>
+      <small>FOCUS FIREWALL</small>
+      <h2 id="helpTitle">How to play</h2>
+      <p>
+        You have one minute to submit your game. Finish all eight steps before
+        time or focus runs out.
+      </p>
+      <div class="rule">
+        <img alt="" src="assets/step.png" />
+        <p>
+          <b>Follow the green files.</b> Use the arrows, A and D, or drag
+          anywhere on the scene. A file restores up to 7 focus. Missed steps
+          come back.
+        </p>
       </div>
-    </article>
-    <aside>
+      <div class="rule">
+        <img alt="" src="assets/ping.png" />
+        <p>
+          <b>Let the messages fall past.</b> A hit costs 16 focus. Working also
+          drains a little focus over time.
+        </p>
+      </div>
+      <div class="rule">
+        <img alt="" src="assets/shield.png" />
+        <p>
+          <b>Time your quiet spell.</b> When the chat gets busy, press Space or
+          tap Do Not Disturb. It protects you for 6 seconds and recharges 16
+          seconds after activation.
+        </p>
+      </div>
       <p>
-        <strong>01 / MOVE</strong><br />← → or A / D<br /><small
-          >Touch: drag across the game</small
-        >
+        Your score rewards finishing quickly with focus left. Retry a route to
+        face the same drops again. Press P to pause and M to toggle sound.
       </p>
-      <p>
-        <strong>02 / MAKE PROGRESS</strong><br />Catch mint task cards<br /><small
-          >Gain up to 7 focus. Each ping costs 16.</small
-        >
-      </p>
-      <p>
-        <strong>03 / SET A BOUNDARY</strong><br />Space or Do Not Disturb<br /><small
-          >6 quiet seconds · available every 16s</small
-        >
-      </p>
-    </aside>
-    <footer>
-      <a href="demo.html">Watch the 90-second demo ↗</a>
-      <a href="https://github.com/tanishqsaraswat34/focus-firewall">Source ↗</a>
-    </footer>
-  </main>
-  <script src="game.js?v=3"></script>
+      <form method="dialog"><button class="play">Got it</button></form>
+    </dialog>
+    <script src="art.js?v=4"></script>
+    <script src="audio.js?v=4"></script>
+    <script src="game.js?v=4"></script>
+  </body>
 </html>

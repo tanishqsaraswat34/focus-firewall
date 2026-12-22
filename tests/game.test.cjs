@@ -37,12 +37,16 @@ function setup(seed = 1, mobile = false) {
       }),
   };
   const box = {
+    Art: { scene() {}, logo() {}, kitty() {}, icon() {}, box() {} },
+    Sound: { unlock() {}, play() {}, toggle() {} },
     Math: math,
     Set,
     document,
     performance: { now: () => now },
     window: {
-      matchMedia: () => ({ matches: mobile }),
+      matchMedia: (query) => ({
+        matches: mobile && query.includes("max-width"),
+      }),
       addEventListener: (k, f) => (events[k] = f),
     },
     requestAnimationFrame: (f) => {
@@ -237,7 +241,7 @@ test("simultaneous last task and lethal hit cannot revive a player", () => {
 test("rotation pauses and scales the player and incoming tasks", () => {
   const g = setup();
   g.read(
-    "start();items=[{x:480,y:80,task:true,speed:115}];window.matchMedia=()=>({matches:true})",
+    "start();items=[{x:480,y:80,task:true,speed:115}];window.matchMedia=query=>({matches:query.includes('max-width')})",
   );
   g.events.resize();
   assert.equal(g.read("state"), "paused");
@@ -256,7 +260,7 @@ test("shield expires at six seconds and recharges at sixteen", () => {
 test("a missed step returns and the player cannot run out of tasks from bad luck", () => {
   const g = setup();
   g.read(
-    "start();elapsed=10;Math.random=()=>.999;spawnCard();spawnCard();spawnCard()",
+    "start();elapsed=10;random=()=>.999;spawnCard();spawnCard();spawnCard()",
   );
   assert.equal(g.read("items.filter(i=>i.task).length"), 1);
   assert.match(g.read("items[2].label"), /Outline/);
@@ -269,6 +273,84 @@ test("the result reports shield blocks and restart clears them", () => {
   assert.match(g.elements.desc.textContent, /1 blocked/);
   g.read("start()");
   assert.equal(g.read("blocked"), 0);
+});
+test("retry restores the drops even after missing the first step", () => {
+  const g = setup(941);
+  const sample = (mode) =>
+    g.read(`(()=>{
+   start(${mode}); const log=[];const spawnOriginal=spawnCard;
+   spawnCard=()=>{spawnOriginal();const card=items.at(-1);log.push([card.task,card.x,elapsed])};
+   for(let i=0;i<720;i++){if(${mode})player=items.find(i=>i.task)?.x||player;tick(1/60)}
+   spawnCard=spawnOriginal;return JSON.stringify(log)})()`);
+  const a = sample(false),
+    b = sample(true);
+  assert.equal(a, b);
+  assert.notEqual(a, sample(false));
+});
+test("the demo route reproduces both results shown in the film", () => {
+  const g = setup();
+  function attempt(mute) {
+    return JSON.parse(
+      g.read(`(()=>{
+   route=116; start(true);let snapshot;
+   for(let n=0;n<3600&&state==='playing';n++){
+    const target=items.find(i=>i.task);keys.clear();
+    if(target&&Math.abs(target.x-player)>10)keys.add(target.x<player?'a':'d');
+    if(${mute}&&incoming()&&cool<=0)boundary();
+    tick(1/60); if(n===1079)snapshot=Math.ceil(focus)
+   }
+   return JSON.stringify([snapshot,score,blocked,hits,points])
+  })()`),
+    );
+  }
+  assert.deepEqual(attempt(false), [15, 6, 0, 8, 600]);
+  assert.deepEqual(attempt(true), [95, 8, 8, 2, 1580]);
+});
+test("different display refresh rates leave the same route at the same point", () => {
+  const simulate = (hz) => {
+    const g = setup(45);
+    g.read("start();keys.add('d')");
+    for (let i = 0; i < hz * 5; i++) g.advance(1000 / hz);
+    return g.read("JSON.stringify({player,items,focus,time,score})");
+  };
+  assert.equal(simulate(30), simulate(144));
+});
+test("the game works even if saving a personal best fails", () => {
+  const g = setup();
+  g.read(
+    'globalThis.localStorage={setItem(){throw Error("private")}};start();score=8;time=23;focus=70;finish(true)',
+  );
+  assert.equal(g.read("best"), 1380);
+  g.read("start();score=8;time=10;focus=30;finish(true)");
+  assert.equal(g.read("best"), 1380);
+});
+test("a second pointer cannot take control until the first is released", () => {
+  const g = setup();
+  g.read("start()");
+  g.events["g:pointerdown"]({ clientX: 100, pointerId: 1 });
+  g.events["g:pointerdown"]({ clientX: 600, pointerId: 2 });
+  g.events["g:pointermove"]({ clientX: 700, pointerId: 2, buttons: 1 });
+  assert.equal(g.read("player"), 100);
+  g.events["g:pointercancel"]({ pointerId: 1 });
+  g.events["g:pointerdown"]({ clientX: 600, pointerId: 2 });
+  assert.equal(g.read("player"), 600);
+});
+test("the quiet window covers the whole first wave when used at the warning", () => {
+  const g = setup();
+  g.read("start();spawn=100;for(let i=0;i<511;i++)tick(1/60)");
+  assert.ok(g.read("incoming()"));
+  g.read("boundary();for(let i=0;i<345;i++)tick(1/60)");
+  assert.ok(g.read("elapsed>14.2&&shield>0"));
+});
+test("the help dialog cannot accidentally resume play", () => {
+  const g = setup();
+  g.read("start();pause()");
+  g.document.getElementById("manual").open = true;
+  g.events.keydown({ key: "p", target: g.elements.pause });
+  assert.equal(g.read("state"), "paused");
+  g.elements.manual.open = false;
+  g.elements.resume.onclick();
+  assert.equal(g.read("state"), "playing");
 });
 console.log(`\n${count} passed, ${failed} failed`);
 if (failed) process.exitCode = 1;

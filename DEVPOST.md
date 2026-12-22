@@ -1,5 +1,5 @@
 # Focus Firewall
 
-[Play](https://tanishqsaraswat34.github.io/focus-firewall/) · [Source](https://github.com/tanishqsaraswat34/focus-firewall) · [Captioned demo](https://tanishqsaraswat34.github.io/focus-firewall/demo.html)
+[Play the game](https://tanishqsaraswat34.github.io/focus-firewall/) · [Watch the demo](https://tanishqsaraswat34.github.io/focus-firewall/demo.html) · [Source code](https://github.com/tanishqsaraswat34/focus-firewall)
 
-Every time the group chat lights up during a deadline, a quick glance can cost me my place in the project. In Focus Firewall, I dodge notifications, switch on Do Not Disturb during busy stretches, and regain focus by finishing eight small steps from outline to submission.
+When I’m racing to submit a project, one glance at the group chat can make me forget what I was about to do. In Focus Firewall, I dodge stray pings, mute the chat when messages pile up, and find my way back by finishing one small step at a time.

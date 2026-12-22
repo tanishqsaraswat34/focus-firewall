@@ -1,1 +1,112 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Focus Firewall · 90-second demo</title><style>body{margin:0;background:#101827;color:#edf4ff;font:16px system-ui;padding:5vw}main{max-width:1100px;margin:auto}a{color:#91f1cd}video{width:100%;border-radius:14px;margin:20px 0}p{color:#aebdd0}</style><main><a href="./">← Play Focus Firewall</a><h1>One task. Too many pings.</h1><p>A 90-second captioned demonstration of the real game engine with automated player movement. No narration.</p><video controls playsinline preload="metadata" poster="demo-preview.png"><source src="demo-90s.mp4" type="video/mp4">Download the <a href="demo-90s.mp4">demo video</a>.</video><p>Built for LARPATHON · <a href="https://github.com/tanishqsaraswat34/focus-firewall">Public source</a></p></main></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Focus Firewall • Watch the demo</title>
+    <meta name="theme-color" content="#101025" />
+    <link rel="icon" href="assets/cat.png" />
+    <link rel="stylesheet" href="style.css?v=4" />
+    <style>
+      .film {
+        width: min(92vw, 1000px);
+      }
+      .film video {
+        display: block;
+        width: 100%;
+        background: #100f23;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        aspect-ratio: 16/9;
+      }
+      .film .play {
+        display: inline-flex;
+        margin: 4px 0 16px;
+        font-size: 17px;
+        align-items: center;
+        font-weight: 700;
+        justify-content: center;
+      }
+      .film .play:hover {
+        filter: brightness(1.1);
+        color: #21152c;
+      }
+      .film article {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        margin: 26px 0;
+      }
+      .film h2 {
+        font-size: clamp(26px, 4vw, 36px);
+      }
+      .film p {
+        color: var(--muted);
+        max-width: 620px;
+        margin: 8px 0;
+      }
+      .film aside {
+        flex: none;
+        text-align: center;
+      }
+      .film aside a:last-child {
+        display: block;
+        font-size: 14px;
+        color: var(--mint);
+      }
+      @media (max-width: 760px) {
+        .film article {
+          display: block;
+        }
+        .film aside {
+          margin-top: 20px;
+          text-align: left;
+        }
+        .film header > a:last-child {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="film">
+      <header>
+        <a class="brand" href="index.html"
+          ><img src="assets/cat.png" alt="" width="36" height="36" />
+          <h1>Focus Firewall</h1></a
+        ><a href="index.html">← Back to game</a>
+      </header>
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="demo-preview.png"
+        aria-label="90-second captioned gameplay comparison. The first attempt runs out of focus, the second uses Do Not Disturb and completes the game."
+      >
+        <source src="demo-90s.mp4" type="video/mp4" />
+      </video>
+      <article>
+        <div>
+          <small>90 SECOND DEMO</small>
+          <h2>Same route. One change.</h2>
+          <p>
+            Two automated runs follow the same files. In the second, the player
+            mutes the chat just before the messages hit. At 18 seconds, that
+            single choice leaves the player with 95% focus instead of 15%.
+          </p>
+        </div>
+        <aside>
+          <a class="play" href="index.html?run=116">Play this run →</a
+          ><a download href="demo-90s.mp4">Download video ↓</a>
+        </aside>
+      </article>
+      <footer>
+        <span>LARPATHON &nbsp; / &nbsp; 2026</span
+        ><a href="https://github.com/tanishqsaraswat34/focus-firewall"
+          >GitHub ↗</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
