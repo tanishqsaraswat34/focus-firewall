@@ -31,3 +31,6 @@ Personalize the problem sentence to reflect your own real experience before subm
 
 ## Submission status
 The public repository was created at 11:56 AM IST on December 22, 2026. GitHub Pages is live. `demo-90s.mp4` is a 90-second captioned demonstration rendered from the actual game engine with automated player movement. It has no narration. Upload it to your preferred video host for a Devpost video link. Devpost submission remains to be completed before 6 PM IST.
+
+## Verification
+Run `npm test` for 18 regression checks and `npm run test:balance` for 200 seeded strategy simulations. No dependency installation is needed. See TESTING.md for findings and limitations.

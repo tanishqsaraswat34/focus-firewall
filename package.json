@@ -1,0 +1,1 @@
+{"name":"focus-firewall","version":"1.0.1","private":true,"description":"A browser game about notification overload","scripts":{"test":"node tests/game.test.cjs","test:balance":"node tests/balance.cjs"}}
